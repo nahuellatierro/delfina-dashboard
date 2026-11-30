@@ -88,7 +88,8 @@ ejecuciones, historial y pendientes. Empezar por `docs/README.md`.
   `difusion_respuestas`, que llena el workflow `GymBox - Clasificador Difusion` de n8n (cada 30 min hasta el 03/11; no manda
   mensajes). Si se cambian intenciones o motivos, cambiar a la vez el prompt del clasificador, el `check` de la tabla y las
   etiquetas de `DifusionTab.jsx` (`docs/19-desglose-difusion.md`). El CSV descargado tiene datos personales: no va al repo.
-  Se despliega desde una copia limpia del commit, no desde la carpeta de trabajo (tiene archivos sueltos con datos).
+  Producción (`delfina-dashboard.vercel.app`) es el proyecto de Vercel `gymbox-s-projects`, conectado a GitHub: publica lo que entra en
+  `main` (cada rama da un preview). Nunca desplegar desde la carpeta de trabajo (tiene archivos sueltos con datos).
   Desde el 27/11 la pestaña se divide por difusión (Difusión 1 = 28/10, Difusión 2 = 26/11; el número sale del orden de envío) con
   un selector y una tabla que las compara. `dashboard_difusion(p_campana, p_desde, p_hasta)` filtra por campaña (`null` = la
   última). Para cada difusión nueva hay que cargar sus filas en `difusion_campanas` (por segmento y, si ManyChat da totales, una
