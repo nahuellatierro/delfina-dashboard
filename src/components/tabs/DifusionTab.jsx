@@ -157,6 +157,59 @@ function Comparacion({ difusiones, actual }) {
   );
 }
 
+// Quién volvió (difusion_envios medido con el CSV de socios de un mes posterior): recibieron vs control, por segmento
+function Volvieron({ medicion }) {
+  if (!medicion.length) return null;
+  const t = {};
+  for (const x of medicion) t[x.segmento] = { ...(t[x.segmento] || {}), [x.grupo]: x };
+  const medido = medicion.some(x => x.medido_at);
+  const filas = ORDEN_SEGMENTOS.filter(s => t[s]).map(s => ({ s, envio: t[s].envio, control: t[s].control }));
+  const total = (g) => medicion.filter(x => x.grupo === g).reduce((a, x) => ({ n: a.n + Number(x.n), v: a.v + Number(x.volvieron) }), { n: 0, v: 0 });
+  const te = total("envio"), tc = total("control");
+  const celda = (x) => (x ? `${fmt(x.volvieron)} de ${fmt(x.n)} (${porcentaje(Number(x.volvieron), Number(x.n))})` : "—");
+  const fechaMedido = medicion.map(x => x.medido_at).filter(Boolean).sort().pop();
+  return (
+    <Card title="Quién volvió" className="mb-6">
+      {!medido ? (
+        <p className="text-sm text-white/60 text-pretty">
+          La lista está guardada ({fmt(te.n)} recibieron, {fmt(tc.n)} de control). Para medir, subí el CSV de socios del mes siguiente en “Armar difusión”.
+        </p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm tabular-nums">
+            <caption className="sr-only">Quién volvió por segmento, recibieron el mensaje contra grupo de control</caption>
+            <thead>
+              <tr className="border-b border-white/[0.06]">
+                {["Segmento", "Recibieron: volvieron", "Control: volvieron"].map(h => (
+                  <th key={h} scope="col" className="pb-3 pr-4 text-left text-[10px] uppercase tracking-[1.5px] text-white/50 font-mono font-normal">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {filas.map(({ s, envio, control }) => (
+                <tr key={s} className="border-b border-white/[0.04]">
+                  <th scope="row" className="py-3 pr-4 text-left font-mono text-white/80">{s}</th>
+                  <td className="py-3 pr-4 text-white/75">{celda(envio)}</td>
+                  <td className="py-3 pr-4 text-white/75">{celda(control)}</td>
+                </tr>
+              ))}
+              <tr>
+                <th scope="row" className="py-3 pr-4 text-left text-white/80">Total</th>
+                <td className="py-3 pr-4 text-emerald-400">{fmt(te.v)} de {fmt(te.n)} ({porcentaje(te.v, te.n)})</td>
+                <td className="py-3 pr-4 text-white/75">{tc.n ? `${fmt(tc.v)} de ${fmt(tc.n)} (${porcentaje(tc.v, tc.n)})` : "—"}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="mt-4 text-xs text-white/50 text-pretty">
+            Medido el {new Date(fechaMedido).toLocaleDateString("es-AR")}. Volvió = aparece en el CSV de socios con vencimiento posterior al envío.
+            Lo que suma el mensaje es la diferencia entre los que recibieron y el control.
+          </p>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function DifusionTab({ m, onCampana }) {
   const filas = useMemo(() => m.filas || [], [m.filas]);
   const difusiones = useMemo(() => m.difusiones || [], [m.difusiones]);
@@ -235,6 +288,8 @@ function DifusionTab({ m, onCampana }) {
 
       <Comparacion difusiones={difusiones} actual={m.campana} />
 
+      <Volvieron medicion={m.medicion || []} />
+
       <div className={`${glass} p-6 mb-4`}>
         <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <h3 className="text-[13px] uppercase tracking-[1.5px] text-white/40 font-mono tabular-nums">
@@ -302,7 +357,11 @@ function DifusionTab({ m, onCampana }) {
                 </div>
               ))}
             </dl>
-            <p className="mt-4 text-xs text-white/50 text-pretty">El segmento de cada respuesta es el que tenía el contacto en ManyChat.</p>
+            <p className="mt-4 text-xs text-white/50 text-pretty">
+              {m.criterio === "v1"
+                ? "A = más probable que vuelva, C = menos probable. El segmento sale de la lista armada en el dashboard."
+                : "El segmento de cada respuesta sale de la lista enviada si está cargada; si no, del tag de ManyChat."}
+            </p>
           </Card>
         </div>
       </div>

@@ -10,6 +10,7 @@ import LeadsTab from "./tabs/LeadsTab";
 import QuejasTab from "./tabs/QuejasTab";
 import DelfinaTab from "./tabs/DelfinaTab";
 import DifusionTab from "./tabs/DifusionTab";
+import ArmarDifusionTab from "./tabs/ArmarDifusionTab";
 
 const SUPABASE_READY = true;  // Cambiar a false para volver al modo demo
 
@@ -22,6 +23,7 @@ const TABS = [
   { key: "quejas", label: "Quejas" },
   { key: "delfina", label: "Delfina" },
   { key: "difusion", label: "Difusión" },
+  { key: "armar", label: "Armar difusión" },
 ];
 
 // Clave del caché de la pestaña Difusión: difusión elegida ("" = la última) + período
@@ -313,11 +315,13 @@ function DelfinaDashboard({ email, onSignOut }) {
               ))}
             </FilterGroup>
           </nav>
-          <FilterGroup label="Período">
-            {PERIODOS.map(p => (
-              <FilterPill key={p.key} label={p.label} active={periodo === p.key} onClick={() => setPeriodo(p.key)} />
-            ))}
-          </FilterGroup>
+          {tab !== "armar" && (
+            <FilterGroup label="Período">
+              {PERIODOS.map(p => (
+                <FilterPill key={p.key} label={p.label} active={periodo === p.key} onClick={() => setPeriodo(p.key)} />
+              ))}
+            </FilterGroup>
+          )}
         </div>
 
         {tab === "leads" && <LeadsTab leads={leadsPeriodo} />}
@@ -358,6 +362,8 @@ function DelfinaDashboard({ email, onSignOut }) {
             </Nota>
           ) : d === null ? <Nota>Sin datos en modo demo.</Nota> : <Nota>Cargando…</Nota>
         )}
+
+        {tab === "armar" && <ArmarDifusionTab onGuardado={() => setDifusion({})} />}
 
         <p className="text-center text-[11px] text-white/45 font-mono">Powerglide AI · Delfina v4 · {SUPABASE_READY ? "Supabase Live" : "Demo Mode"}</p>
       </div>
