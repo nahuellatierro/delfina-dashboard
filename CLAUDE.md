@@ -71,6 +71,9 @@ ejecuciones, historial y pendientes. Empezar por `docs/README.md`.
   **24/11:** estaba en 2.387/2.500 (+~45 por día, iba a pasar el tope antes del cobro del 30/11). Nano borró Limpieza 1 (290),
   2 (158) y 3 (67): quedó en **1.872/2.500** (Pro 2.500, US$25), cargado a mano por Nano en `manychat_limpiezas`. Ya no queda
   Limpieza 1 pendiente. El MCP de Supabase de esta sesión sigue sin acceso al proyecto de GymBox: las cargas van por el SQL Editor.
+  **30/11:** estaba en 2.398/2.500 (+526 en 6 días, sobre todo por los 373 de la difusión del 26/11). Antes del cobro de las 13:33, Nano
+  borró Limpieza 2 (126) y 3 (57): **2.215/2.500** (Pro 2.500, US$25). Limpieza 1 (258) son los ex socios de la difusión 2 que no
+  respondieron: borrarla **después del 05/12** (fin de la oferta), no antes. Con eso bajaría a ~1.950.
 - Desde el 28/10 hay una difusión de ManyChat a ex socios en marcha (Excel `no renovados.xlsx` y el CSV de la lista, con
   datos personales: no se suben al repo). Se envió el 28/10 a 431 contactos. Terminó: el 02/11 se sacó la oferta de $37.900
   de los prompts y los nodos `Leer Tags` / `Aviso Difusion` de WhatsApp. No mandar nada a Beto sin OK de Nano. Detalle en
@@ -90,6 +93,15 @@ ejecuciones, historial y pendientes. Empezar por `docs/README.md`.
   un selector y una tabla que las compara. `dashboard_difusion(p_campana, p_desde, p_hasta)` filtra por campaña (`null` = la
   última). Para cada difusión nueva hay que cargar sus filas en `difusion_campanas` (por segmento y, si ManyChat da totales, una
   fila con `segmento` null que manda sobre la suma) además de `CAMPANAS` y el clasificador (`docs/23-plan-dashboard-difusiones.md`).
+- Desde el 30/11 la difusión mensual se arma en la pestaña **Armar difusión** (`#armar`, `ArmarDifusionTab.jsx` + `src/lib/difusionArmado.js`,
+  port de `docs/difusion/armar_lista.py` con paridad exacta). Nano sube el CSV de no renovados y el de socios activos; el navegador valida,
+  arma A/B/C por probabilidad de volver (criterio v1: A = respondió antes con interés, o fue socio ≥35 días y venció hace <30; B = socio
+  ≥35 días vencido hace ≥30; C = vino un mes) y separa 10 % de control por segmento. Al aprobar guarda en `difusion_armados`,
+  `difusion_envios` (solo celular, segmento, grupo) y `difusion_campanas`, y baja los CSV para importar en ManyChat (sin API). El mes
+  siguiente, el CSV de socios mide quién volvió (`difusion_medir_vuelta`) y la pestaña Difusión muestra envío contra control. Las
+  escrituras van solo por funciones SECURITY DEFINER que revisan `dashboard_acceso`. `CAMPANAS` y el clasificador siguen siendo a mano.
+  Runbook mensual en `docs/25-plan-difusion-mensual.md`; SQL en `docs/supabase/25-difusion-mensual.sql`. Si se cambian los segmentos,
+  cambiar `segmentoDe` y los textos de las dos pestañas.
 - Desde el 30/10 todas las actividades tienen clase de prueba, incluidas Boxeo y CrossFit (Beto lo avisó). Está en los dos
   prompts y en `Info_General` (`clase_prueba`) del Sheet. Antes, esas dos no tenían. Plan de la promo de noviembre y de los
   precios nuevos del 02/11 en `docs/20-plan-promo-noviembre.md` (ejecutado el 02/11; faltan las pruebas con Gemini real y revisar
