@@ -116,3 +116,19 @@ ejecuciones, historial y pendientes. Empezar por `docs/README.md`.
 - Después de cambiar UI: pasada de `baseline-ui` y `fixing-accessibility`.
 - Después de cambiar un flujo o una consulta a Supabase: verificar con
   Reticle contra la app corriendo antes de dar la tarea por terminada.
+
+## Contexto y equipo de especialistas
+
+Al empezar, leé `PROJECT_CONTEXT.md` (índice del proyecto: quién es quién, mapa de `docs/`, estado y pendientes). Para tareas de un
+área, usá el especialista de `.claude/agents/`:
+
+| Especialista | Para qué |
+|---|---|
+| `n8n-delfina` | Workflows de n8n (Delfina, quejas, reportes, clasificador) |
+| `prompt-delfina` | Prompts de WhatsApp e Instagram, con paridad y la frase de la clase de prueba |
+| `qa-delfina` | Pruebas antes y después de publicar (runbook 06, set de quejas) |
+| `tablero` | Dashboard (`src/`) y sus funciones de Supabase |
+| `difusiones` | Difusión mensual a no renovados |
+
+Regla: al terminar, cada especialista anota lo aprendido en el doc de `docs/` que le toca (está en su archivo). Nada de eso va a
+archivos versionados: este repo es público.
