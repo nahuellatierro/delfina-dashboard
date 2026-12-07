@@ -165,6 +165,16 @@ export function leerArchivo(buffer, tipo, nombre = "archivo") {
   if (filas.length && conFecha / filas.length < 0.8) {
     return { filas: [], errores: [`${nombre}: la columna ${cols[fechaCol].label} no tiene fechas dd/mm/aaaa en la mayoría de las filas.`], avisos };
   }
+  // Excel, al guardar como CSV, puede escribir los celulares como 1,12E+10: se pierden los dígitos y nadie cruzaría.
+  // En los archivos de Beto (oct/nov 2026) entre 89 y 96 % de las filas tienen celular.
+  const cientifica = filas.filter(f => /\d[.,]?\d*E\+\d/i.test(`${f.celular} ${f.telefono}`)).length;
+  const conCelular = filas.filter(f => t10(f.celular) || t10(f.telefono)).length;
+  if (filas.length && (cientifica > 0 || conCelular / filas.length < 0.6)) {
+    const motivo = cientifica > 0
+      ? `${cientifica} celulares están en notación científica (como 1,12E+10)`
+      : `solo ${conCelular} de ${filas.length} filas tienen un celular válido`;
+    return { filas: [], errores: [`${nombre}: ${motivo}. Si salió de Excel, poné las columnas Celular y Teléfono en formato Texto o Número sin decimales y volvé a guardarlo como CSV.`], avisos };
+  }
   return { filas, errores: [], avisos };
 }
 
